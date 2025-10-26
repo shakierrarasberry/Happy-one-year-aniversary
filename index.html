@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>happy aniversary</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;600&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<style>
+  /* --- Aturan Dasar & Reset --- */
+:root {
+    --primary-color: #5d3f3f; /* Coklat/Maroon untuk teks utama */
+    --secondary-color: #8d7070; /* Coklat lebih terang untuk teks sekunder */
+    --background-color: #ffffff; /* Latar belakang halaman */
+    --accent-color: #cc6666; /* Warna aksen/tombol */
+    --dark-bg: #333333; /* Background gelap untuk elemen tertentu */
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background-color: var(--background-color);
+    color: var(--primary-color);
+    line-height: 1.6;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+}
+
+/* Garis Pemisah */
+.separator-line {
+    border: none;
+    border-top: 1px solid #e0e0e0;
+    margin: 30px 0;
+}
+
+/* --- Teks dan Tipografi --- */
+h1, h3 {
+    font-family: 'Lora', serif;
+    font-weight: 600;
+}
+
+p, a, input, button {
+    font-family: 'Poppins', sans-serif;
+}
+
+/* --- BLOK 1: BANNER UTAMA --- */
+
+.block-1 {
+    display: flex;
+    flex-direction: column; /* Tumpuk vertikal di mobile */
+    gap: 20px;
+}
+
+.banner-left {
+    position: relative;
+}
+
+.banner-left .main-image {
+    width: 100%;
+    height: 350px; /* Ketinggian tetap untuk mobile */
+    object-fit: cover;
+    border-radius: 15px;
+}
+
+.text-overlay {
+    position: absolute;
+    bottom: 10px;
+    left: 15px;
+    color: white;
+    text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.7);
+}
+
+.profile-name {
+    font-size: 1.1em;
+    font-weight: 600;
+}
+
+.banner-right {
+    padding: 10px;
+}
+
+.search-box input {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-size: 0.9em;
+}
+
+.picks-title {
+    margin: 15px 0 10px;
+    font-size: 1.2em;
+    color: var(--primary-color);
+}
+
+.music-card {
+    background-color: #f0f0f0;
+    padding: 15px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+}
+
+.play-btn {
+    background-color: var(--accent-color);
+    color: white;
+    border: none;
+    padding: 5px 15px;
+    border-radius: 20px;
+    cursor: pointer;
+    text-decoration: none;
+    
+}
+
+.footer-nav {
+  margin-top: 30px;
+  margin-left: 70px;
+  margin-right: 60px;
+  margin-bottom: -20px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+}
+
+.footer-nav a {
+    text-decoration: none;
+    color: var(--secondary-color);
+}
+
+.footer-nav .active {
+    color: var(--primary-color);
+    font-weight: 600;
+}
+
+
+/* --- BLOK 2: NOTES & SELFIE --- */
+
+.block-2 {
+    display: flex;
+    flex-direction: column; /* Tumpuk vertikal di mobile */
+    gap: 30px;
+}
+
+.notes-left, .selfie-right {
+    padding: 15px;
+    background-color: #fff;
+}
+
+.notes-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8em;
+    margin-bottom: 20px;
+    color: var(--secondary-color);
+}
+
+.logout-btn {
+    background: none;
+    border: none;
+    color: var(--primary-color);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.welcome-text {
+    font-size: 0.8em;
+    color: var(--secondary-color);
+}
+
+.flow-title {
+    font-size: 2.5em;
+    line-height: 1;
+    margin-bottom: 2px;
+    margin: 5px 0 10px;
+    color: var(--primary-color);
+}
+
+.see-more-btn {
+    background: none;
+    border: 1px solid var(--primary-color);
+    padding: 5px 15px;
+    border-radius: 20px;
+    color: var(--primary-color);
+    margin-bottom: 20px;
+    cursor: pointer;
+    font-size: 0.9em;
+}
+
+.search-song-area input {
+    width: 100%;
+    padding: 5px 0;
+    border: none;
+    border-bottom: 1px solid var(--primary-color);
+    font-size: 0.8em;
+    margin-bottom: 20px;
+}
+
+.track-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.track-art {
+    width: 50px;
+    height: 50px;
+    object-fit: cover;
+    border-radius: 5px;
+}
+
+.lyrics {
+    font-weight: 600;
+    margin-bottom: 10px;
+    font-size: 1.1em;
+}
+
+.article-text {
+    font-size: 0.9em;
+    color: var(--secondary-color);
+    margin-bottom: 20px;
+}
+
+.calendar-header {
+  margin-top: 80px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 20px;
+    width: 100%;
+}
+
+.month-name {
+    font-size: 38px;
+    font-weight: 500;
+    color: var(--blue-day);
+    line-height: 1;
+    padding-bottom: 5px;
+}
+
+.year-month {
+    font-size: 15px;
+    color: var(--text-light);
+    font-weight: 400;
+}
+
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    text-align: center;
+    width: 100%;
+}
+
+.day-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-dark);
+    padding: 10px 0;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.day-label:nth-child(1), 
+.day-label:nth-child(7) {
+    color: var(--blue-day);
+}
+
+.date-cell {
+    font-size: 15px;
+    font-weight: 400;
+    color: var(--text-dark);
+    padding: 10px 0;
+    line-height: 1.2;
+    position: relative;
+    z-index: 1;
+}
+
+.date-cell:nth-child(7n+1), 
+.date-cell:nth-child(7n+0) {
+    color: var(--blue-date);
+}
+
+.empty-cell {
+    visibility: hidden;
+}
+
+
+.highlight {
+    
+    font-weight: 600;
+    background-color: #8d7070;
+    color: white;
+    border-radius: 100px;
+    width: 40px;
+}
+
+.highlight::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 25px; 
+    height: 25px;
+    border: 1.5px solid var(--highlight-color);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: -1;
+}
+
+/* Selfie Right */
+.selfie-right {
+    position: relative;
+    text-align: right;
+}
+
+.selfie-label {
+    font-weight: 700;
+    font-size: 1.5em;
+    color:#8d7070 ;
+    line-height: 1;
+}
+
+.selfie-label-sub {
+    font-size: 0.8em;
+    color: var(--secondary-color);
+    margin-bottom: 10px;
+}
+
+.selfie-right .side-image {
+    height: 350px;
+    width: 100%;
+    object-fit: cover;
+    border-radius: 15px;
+    margin-top :20px;
+}
+
+.cute-caption {
+    position: absolute;
+    bottom: 25px;
+    left: 20px;
+    background-color: white;
+    padding: 5px 10px;
+    border-radius: 15px;
+    font-size: 0.9em;
+    font-weight: 600;
+    color: var(--accent-color);
+}
+
+/* --- BLOK 3: FOOTER UTAMA --- */
+
+.block-3 {
+    display: flex;
+    flex-direction: column; /* Tumpuk vertikal di mobile */
+    gap: 20px;
+}
+
+.footer-left {
+    background-color: var(--primary-color);
+    color: white;
+    padding: 20px;
+    border-radius: 15px;
+}
+
+.menu-title {
+    margin-bottom: 15px;
+    color: white;
+}
+
+.settings-menu {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    font-size: 0.9em;
+}
+
+.setting-item {
+    background-color: #7d5e5e;
+    padding: 10px;
+    border-radius: 5px;
+    text-align: center;
+}
+
+.footer-middle {
+    padding: 15px;
+}
+
+.share-title {
+    margin-bottom: 15px;
+    color: var(--primary-color);
+}
+
+.shared-image {
+    height: 200px;
+    width: 100%;
+    object-fit: cover;
+    border-radius: 10px;
+    margin-bottom: 10px;
+}
+
+.post-info, .post-date {
+    font-size: 0.8em;
+    color: var(--secondary-color);
+}
+
+.footer-right {
+    padding: 15px;
+}
+
+.album-title {
+    margin-bottom: 15px;
+}
+
+.album-gallery {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+}
+
+.album-img {
+    height: 60px;
+    width: 100%;
+    object-fit: cover;
+    border-radius: 5px;
+}
+
+/* --- FOOTER BAR BAWAH --- */
+
+.bottom-bar {
+    text-align: center;
+    padding: 10px 0 0;
+    font-size: 0.7em;
+    color: var(--secondary-color);
+    border-top: 1px solid #e0e0e0;
+    margin-top: 20px;
+}
+
+
+@media (min-width: 768px) {
+    
+    /* BLOK 1: BANNER UTAMA (2 KOLOM) */
+    .block-1 {
+        flex-direction: row;
+        align-items: stretch;
+    }
+    
+    .banner-left {
+        flex: 2; /* Kolom kiri lebih besar (gambar) */
+    }
+
+    .banner-left .main-image {
+        height: 450px;
+    }
+
+    .banner-right {
+        flex: 1; /* Kolom kanan lebih kecil (nav & search) */
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+
+    .footer-nav {
+        flex-wrap: wrap; /* Pastikan nav item tidak terlalu mepet */
+        justify-content: flex-start;
+        gap: 15px;
+    }
+
+    /* BLOK 2: NOTES & SELFIE (2 KOLOM) */
+    .block-2 {
+        flex-direction: row;
+        gap: 40px;
+    }
+
+    .notes-left {
+        flex: 1;
+    }
+
+    .selfie-right {
+        flex: 1;
+        position: relative;
+    }
+
+    /* BLOK 3: FOOTER UTAMA (3 KOLOM) */
+    .block-3 {
+        flex-direction: row;
+        gap: 30px;
+    }
+
+    .footer-left {
+        flex: 1;
+        padding: 30px;
+    }
+
+    .footer-middle {
+        flex: 1.5; /* Kolom tengah sedikit lebih lebar */
+        padding: 15px 0;
+    }
+
+    .footer-right {
+        flex: 1;
+        padding: 15px 0;
+    }
+}
+</style>
+<body>
+    
+                <nav class="footer-nav">
+                 
+                    <a href="#" class="active">home</a>
+                    <a href="playlist.html">playlist</a>
+                    <a href="game.html">game</a>
+
+                </nav>
+            </div>
+        </section>
+
+        <hr class="separator-line">
+        
+        <section class="block-2">
+            <div class="notes-left">
+                <div class="notes-header">
+                    <span class="page-indicator">Ti amo, tesoro </span>
+                    <button class="logout-btn">🐙</button>
+                </div>
+                <div class="notes-content">
+                    <p class="welcome-text">welcome in my private page</p>
+                    <h1 class="flow-title">happy one-year aniversary </h1>
+                    <p class="article-text">Our year together passed in a beautiful blur, a delicate and meaningful chapter. You are the steadfast anchor of my soul, and I'm so excited for the new chapters that lie ahead.</p>
+                    <a href="surat.html">
+                    <button class="see-more-btn">baca surat cinta untukmu ></button>
+                    </a>
+                    
+                    <div class="search-song-area">
+                        <p>
+                          find your taste | serget | gorgeous song
+                          </p>
+                          <hr style="margin-bottom:20px; ">
+                    </div>
+              
+              
+                    <a href="playlist.html" style="text-decoration: none">
+                    <div class="track-info">
+                        <img src="logo.jpg" alt="Track Album Art" class="track-art">
+                        <div class="track-details">
+                            <p class="track-name" style="color :#5d3f3f ">our playlist</p>
+                            <p class="track-artist" style="color : #8d7070; font-size:12px; margin-top:-7px;">Lagu-lagu yang menemani kisah kita</p>
+                        </div>
+                    </div>
+                    </a>
+                    
+                    
+                    
+
+                    
+                        <div class="calendar-header">
+        <h1 class="month-name">November</h1>
+        <span class="year-month">2025.11</span>
+    </div>
+
+    <div class="calendar-grid">
+        <span class="day-label">Sun</span>
+        <span class="day-label">Mon</span>
+        <span class="day-label">Tue</span>
+        <span class="day-label">Wed</span>
+        <span class="day-label">Thu</span>
+        <span class="day-label">Fri</span>
+        <span class="day-label">Sat</span>
+
+        <span class="date-cell empty-cell"></span>
+        <span class="date-cell empty-cell"></span>
+        <span class="date-cell empty-cell"></span>
+        <span class="date-cell empty-cell"></span>
+        <span class="date-cell empty-cell"></span>
+        <span class="date-cell empty-cell"></span>
+        
+        <span class="date-cell">01</span>
+
+        <span class="date-cell">02</span>
+        <span class="date-cell">03</span>
+        <span class="date-cell highlight">04</span> <span class="date-cell">05</span>
+        <span class="date-cell">06</span>
+        <span class="date-cell">07</span>
+        <span class="date-cell">08</span>
+        
+        <span class="date-cell">09</span>
+        <span class="date-cell">10</span>
+        <span class="date-cell">11</span>
+        <span class="date-cell">12</span>
+        <span class="date-cell">13</span>
+        <span class="date-cell">14</span>
+        <span class="date-cell">15</span>
+
+        <span class="date-cell">16</span>
+        <span class="date-cell">17</span>
+        <span class="date-cell">18</span>
+        <span class="date-cell">19</span>
+        <span class="date-cell">20</span>
+        <span class="date-cell">21</span>
+        <span class="date-cell">22</span>
+
+        <span class="date-cell">23</span>
+        <span class="date-cell">24</span>
+        <span class="date-cell">25</span>
+        <span class="date-cell">26</span>
+        <span class="date-cell">27</span>
+        <span class="date-cell">28</span>
+        <span class="date-cell">29</span>
+
+        <span class="date-cell">30</span>
+        <span class="date-cell empty-cell"></span>
+        <span class="date-cell empty-cell"></span>
+        <span class="date-cell empty-cell"></span>
+        <span class="date-cell empty-cell"></span>
+        <span class="date-cell empty-cell"></span>
+        <span class="date-cell empty-cell"></span>
+    </div>
+
+                </div>
+            </div>
+            
+            <div class="selfie-right">
+                <p class="selfie-label">one-year aniversary</p>
+                <p class="selfie-label-sub">nov 2025</p>
+                <img src="satu.png" alt="Side Profile Selfie" class="side-image">
+
+            </div>
+        </section>
+
+        <hr class="separator-line">
+        
+      <div class="banner-right">
+                
+                <h3 class="picks-title">Top Game For You</h3>
+                <div class="music-card">
+                    <p>Game Arcade Anniversary</p>
+                    <p class="artist" style="margin-bottom:12px;">ajak pacarmu untuk bermain bersama!!!</p>
+                    <a href="game.html" class="play-btn" style="background-color :#8d7070">PLAY NOW !</a>
+                    
+                </div>
+      
+            
+            <div class="footer-middle">
+                <h3 class="share-title">OUR FAVORITE MOMENTS</h3>
+                <div class="share-content">
+                    <img src="bestmoment.jpg" alt="Shared Moment Photo" class="shared-image">
+                    <p class="share-text">It's not just the laughter and hugs; this is a beautiful compilation of invaluable days. In you, I found the final harbor; you are the sanctuary for my soul. Being by your side is the moment I most cherish, now and forever</p>
+                    <p class="post-info">shakira posted</p>
+                    <p class="post-date">an hour ago</p>
+                </div>
+            </div>
+            
+            <div class="footer-right">
+                <h3 class="album-title">MY ALBUMS</h3>
+                <div class="album-gallery">
+                    <img src="b1.jpg" alt="Album Pic 1" class="album-img">
+                    <img src="b2.jpg" alt="Album Pic 2" class="album-img">
+                    <img src="b3.jpg" alt="Album Pic 3" class="album-img">
+                    <img src="b4.jpg" alt="Album Pic 4" class="album-img">
+                </div>
+            </div>
+            
+            <div>
+              <h3 style="margin-top:50px;">Best Boyfriend Award</h3>
+              <p style="margin-bottom: 30px;">For My Amazing Boyfriend</p>
+             <img src="sertifikat.jpg" alt="Side Profile Selfie" class="side-image">
+
+            </div>
+            
+        </section>
+        <div>
+          <img src="peyukedit.png" alt="gacocok">
+        </div>
+
+        <footer class="bottom-bar">
+            <p>website ini buatan pacal mu shakira yg cantipp</p>
+
+        </footer>
+
+    </div>
+</body>
+</html>

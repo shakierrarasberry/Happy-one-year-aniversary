@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>You Won My Heart! - Anniversary Game</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+P+One&display=swap" rel="stylesheet">
+    
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+
+    
+        /* Variabel Warna Berdasarkan Gambar */
+        :root {
+            --background-color: #EDEDED; 
+            --main-red: #C69FA2; 
+            --line-color: #8F6C66; 
+            --main-font: 'Mochiy Pop P One', sans-serif; 
+            --body-font: 'Poppins'; 
+            --cell-size: 80px; 
+            --board-size: 320px; 
+        }
+
+        /* Pengaturan Global */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--background-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 10vh; 
+            font-family: var(--body-font);
+            color: var(--main-red);
+            text-align: center;
+            flex-direction: column; 
+        }
+
+        /* REVISI TERAKHIR: Membatasi ukuran gambar ilustrasi/dekorasi yang sangat besar */
+        /* Menargetkan semua elemen gambar yang tidak spesifik sebagai ikon dengan !important */
+        img:not(.status-photo):not(.cell img) {
+            max-width: 250px !important; /* Maksimal 250px */
+            width: 80% !important; /* 80% dari lebar layar */
+            height: auto !important; 
+            display: block !important; 
+            margin: 10px auto !important; /* Pusatkan dan kurangi jarak vertikal */
+            padding: 0 !important;
+            border-radius: 10px; /* Tambahkan sedikit border radius agar terlihat lebih baik */
+        }
+
+
+
+
+        /* Layar Pemilihan Mode */
+        #modeSelection {
+            padding: 40px;
+            
+        }
+
+        #modeSelection h2 {
+            margin-bottom: 25px;
+            font-size: 2em;
+            font-family: var(--body-font); 
+            color: var(--main-red);
+        }
+
+        .mode-button {
+            background-color: var(--main-red);
+            color: #EDEDED;
+            padding: 12px 25px;
+            
+            border: 2px solid var(--main-red);
+            border-radius: 8px;
+            font-size: 1.2em;
+            font-family: var(--body-font);
+            font-weight: bold;
+            cursor: pointer;
+            margin: 0 10px;
+            margin-bottom: 20px; 
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        .mode-button:hover {
+            background-color: #C69FA2;
+            transform: scale(1.05);
+        }
+
+        /* Tutorial */
+        #tutorial {
+            background: #EDEDED;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            max-width: 500px;
+            margin: 20px auto;
+        }
+
+        #tutorial h3 {
+            color: var(--main-red);
+            margin-bottom: 15px;
+        }
+
+        #tutorial ul {
+            text-align: left;
+            margin: 0 0 20px 20px;
+            color: #333;
+        }
+
+        #tutorial li {
+            margin-bottom: 10px;
+        }
+        
+        /* Gambar di Tutorial (Ikon) */
+        #tutorial img.status-photo {
+            width: 25px; 
+            height: 25px;
+            vertical-align: middle;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .start-game-button {
+            background-color: var(--main-red);
+            color: #EDEDED;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .start-game-button:hover {
+            background-color: #C69FA2;
+        }
+
+        /* Papan Permainan (Grid) */
+        .board {
+            display: grid;
+            grid-template-columns: repeat(4, var(--cell-size));
+            grid-template-rows: repeat(4, var(--cell-size));
+            width: var(--board-size);
+            height: var(--board-size);
+            border: 3px solid var(--line-color); 
+            margin: 0 auto;
+        }
+
+        /* Sel (Kotak) */
+        .cell {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            user-select: none;
+            transition: background-color 0.1s;
+            
+            border: 1px solid var(--line-color); 
+            box-shadow: 0 0 0 1px var(--line-color) inset; 
+        }
+
+        /* Hapus garis luar pada sel yang berbatasan dengan border papan */
+        .cell:nth-child(4n) { border-right: none; box-shadow: 1px 0 0 0 var(--line-color) inset; } 
+        .cell:nth-child(4n+1) { border-left: none; box-shadow: -1px 0 0 0 var(--line-color) inset; } 
+        .cell:nth-child(1), .cell:nth-child(2), .cell:nth-child(3), .cell:nth-child(4) { border-top: none; box-shadow: 0 -1px 0 0 var(--line-color) inset; } 
+        .cell:nth-last-child(-n+4) { border-bottom: none; box-shadow: 0 1px 0 0 var(--line-color) inset; }
+      
+        /* Khusus di tengah */
+        .cell:nth-child(4n+2), .cell:nth-child(4n+3) { box-shadow: 0 0 0 1px var(--line-color) inset; }
+
+
+        /* Status dan Pesan */
+        #status {
+            font-size: 2em;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-transform: capitalize;
+            font-family: var(--body-font);
+        }
+        
+        #scoreDisplay {
+          margin-top : 70px;
+            font-size: 1.5em;
+            font-weight: 700;
+            margin-bottom: 10px;
+            font-family: Poppins;
+            color: var(--main-red);
+            
+        }
+            
+                .player-heart-img{
+      width : 7%;
+      height : 7%;
+      }
+      .player-x-img{
+        width :7%;
+        height :7%
+      }
+            
+
+        /* Gambar Status (Giliran) dan Skor (Ikon) */
+        #status img.status-photo {
+            width: 30px;  
+            height: 30px; 
+            border-radius: 50%; 
+            object-fit: cover;
+            vertical-align: middle; 
+            margin-left: 5px;
+            margin-right: 5px;
+            
+        }
+
+        #endGameMessage {
+            font-family: var(--main-font); 
+            font-size: 2.5em; 
+            font-weight: 800;
+            color: var(--main-red);
+            line-height: 1.2;
+            margin-top: 20px;
+            margin-bottom: 10px;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .win-cell {
+            background-color: rgba(209, 18, 61, 0.2); 
+        }
+
+        /* Gaya Ikon Foto (di dalam sel permainan) */
+        .cell img {
+            width: 70%; 
+            height: 70%; 
+            object-fit: cover; 
+            border-radius: 5px; 
+        }
+
+        /* Tombol Reset & Kembali */
+        #resetButton, #backToMode {
+            background-color: var(--main-red);
+            color: #EDEDED;
+            padding: 10px 20px;
+            border: 2px solid var(--main-red);
+            border-radius: 5px;
+            font-size: 1.2em;
+            font-family: var(--body-font);
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 30px;
+            margin-right: 10px;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        #resetButton:hover, #backToMode:hover {
+            background-color: #C69FA2;
+            transform: scale(1.05);
+        }
+
+        /* Animasi Pesan Kemenangan */
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.05); opacity: 0.9; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+                .more-link {
+            font-size: 0.8em;
+            text-align: center;
+            padding-top: 15px;
+            color: #666;
+            margin-bottom : 5px;
+        }
+    </style>
+</head>
+<body>
+    
+    <audio id="clickSound" src="click_sound.mp3" preload="auto"></audio> 
+    <audio id="winSound" src="win_sound.mp3" preload="auto"></audio>
+    <audio id="tieSound" src="tie_sound.mp3" preload="auto"></audio>
+
+    <div id="modeSelection" class="container" style="margin-top : 25%">
+        <h2>Pilih Mode Permainan</h2>
+        <button class="mode-button" id="modeFriend">Main Bersama Teman</button>
+        <button class="mode-button" id="modeComputer">Main Bersama Komputer</button>
+        <div id="tutorialScreen" class="hidden">
+            </div>
+    </div>
+
+    <div id="gameScreen" class="container hidden">
+        <p id="scoreDisplay"></p> <h1 id="status"></h1>
+
+        <div class="board" id="gameBoard">
+            </div>
+        
+        <p id="endGameMessage" class="hidden">you won my heart.</p>
+        <p id="finalWinnerMessage" class="hidden"></p> <div>
+            <button id="resetButton">Main Lagi (Set Lanjut)</button>
+            <button id="backToMode" style="margin-bottom: 50px;">Ganti Mode</button>
+        </div>
+    </div>
+            <p class="more-link">website ini buatan pacar muu, shakira yang cantippp😋</p>
+    <script>
+        // --- PENTING: Atur Nama File Foto Anda di sini ---
+        const PHOTO_HEART = 'love.png'; // Foto untuk Player 1 (❤️)
+        const PHOTO_X = 'bintang.png';   // Foto untuk Player 2 (❌)
+        
+        // --- KONSTANTA GAME ---
+        const BOARD_SIZE = 4;
+        const WIN_COUNT = 3; 
+        const TOTAL_CELLS = BOARD_SIZE * BOARD_SIZE; 
+        const MAX_SET_SCORE = 5; 
+
+        // --- DEKLARASI VARIABEL DOM ---
+        const modeSelection = document.querySelector('#modeSelection');
+        const gameScreen = document.querySelector('#gameScreen');
+        const statusDisplay = document.querySelector('#status');
+        const gameBoard = document.querySelector('#gameBoard');
+        let cells = []; 
+        const resetButton = document.querySelector('#resetButton');
+        const backToModeButton = document.querySelector('#backToMode');
+        const endGameMessage = document.querySelector('#endGameMessage');
+        const finalWinnerMessage = document.querySelector('#finalWinnerMessage');
+        const modeFriendButton = document.querySelector('#modeFriend');
+        const modeComputerButton = document.querySelector('#modeComputer');
+        const tutorialScreen = document.querySelector('#tutorialScreen');
+        
+        // --- AUDIO ---
+        const clickSound = document.querySelector('#clickSound');
+        const winSound = document.querySelector('#winSound');
+        const tieSound = document.querySelector('#tieSound');
+
+        // --- STATE GAME ---
+        const playerHeart = 'HEART';
+        const playerX = 'X';
+        let gameActive = true;
+        let currentPlayer = playerHeart;
+        let gameState = Array(TOTAL_CELLS).fill(""); 
+        let isVsComputer = false; 
+        
+        // --- STATE SET SCORE ---
+        let scoreHeart = 0;
+        let scoreX = 0;
+
+        // --- FUNGSI AUDIO ---
+        const playSound = (audioElement) => {
+            audioElement.currentTime = 0; 
+            audioElement.play().catch(e => console.log("Gagal memutar audio:", e));
+        }
+
+        // --- FUNGSI TAMPILAN ---
+        const getPlayerDisplay = (player) => {
+            if (player === playerHeart) {
+                return `<img src="${PHOTO_HEART}" alt="Player 1 Photo" class="player-heart-img status-photo">`;
+            } else {
+                return `<img src="${PHOTO_X}" alt="Player 2 Photo" class="player-x-img status-photo">`;
+            }
+        };
+
+        const handleStatusDisplay = (message) => {
+            statusDisplay.innerHTML = message;
+        };
+        
+        const updateScoreDisplay = () => {
+            const player1Icon = getPlayerDisplay(playerHeart);
+            const player2Icon = getPlayerDisplay(playerX);
+            const modeText = isVsComputer ? "(Vs Komputer)" : "(Vs Teman)";
+            document.querySelector('#scoreDisplay').innerHTML = `Skor Set ${modeText}:<br>${player1Icon} ${scoreHeart} - ${scoreX} ${player2Icon}`;
+}
+
+
+        const updateCellDisplay = (cell, player) => {
+            cell.innerHTML = getPlayerDisplay(player);
+            cell.classList.add('taken');
+            cell.classList.add(player === playerHeart ? 'player-heart' : 'player-x');
+        }
+
+        const switchPlayer = () => {
+            currentPlayer = currentPlayer === playerHeart ? playerX : playerHeart;
+            const nextPlayerSymbol = getPlayerDisplay(currentPlayer);
+            
+            handleStatusDisplay(`Giliran Player ${nextPlayerSymbol}`);
+        };
+
+        // --- LOGIKA UTAMA: Cek Kemenangan (tidak diubah) ---
+        const checkWin = () => {
+            const checkLine = (index) => {
+                const player = gameState[index];
+                if (player === "") return false;
+
+                const row = Math.floor(index / BOARD_SIZE);
+                const col = index % BOARD_SIZE;
+
+                // 1. Horizontal
+                let count = 0;
+                for (let c = Math.max(0, col - WIN_COUNT + 1); c <= Math.min(BOARD_SIZE - WIN_COUNT, col); c++) {
+                    count = 0;
+                    let winCells = [];
+                    for (let k = 0; k < WIN_COUNT; k++) {
+                        if (gameState[row * BOARD_SIZE + c + k] === player) {
+                            count++;
+                            winCells.push(row * BOARD_SIZE + c + k);
+                        } else {
+                            break;
+                        }
+                    }
+                    if (count === WIN_COUNT) return winCells;
+                }
+
+                // 2. Vertical
+                count = 0;
+                for (let r = Math.max(0, row - WIN_COUNT + 1); r <= Math.min(BOARD_SIZE - WIN_COUNT, row); r++) {
+                    count = 0;
+                    let winCells = [];
+                    for (let k = 0; k < WIN_COUNT; k++) {
+                        if (gameState[(r + k) * BOARD_SIZE + col] === player) {
+                            count++;
+                            winCells.push((r + k) * BOARD_SIZE + col);
+                        } else {
+                            break;
+                        }
+                    }
+                    if (count === WIN_COUNT) return winCells;
+                }
+
+                // 3. Diagonal (Top-Left to Bottom-Right)
+                for (let r = Math.max(0, row - WIN_COUNT + 1); r <= Math.min(BOARD_SIZE - WIN_COUNT, row); r++) {
+                    for (let c = Math.max(0, col - WIN_COUNT + 1); c <= Math.min(BOARD_SIZE - WIN_COUNT, col); c++) {
+                        if (r - c === row - col) { 
+                            count = 0;
+                            let winCells = [];
+                            for (let k = 0; k < WIN_COUNT; k++) {
+                                if (gameState[(r + k) * BOARD_SIZE + c + k] === player) {
+                                    count++;
+                                    winCells.push((r + k) * BOARD_SIZE + c + k);
+                                } else {
+                                    break;
+                                }
+                            }
+                            if (count === WIN_COUNT) return winCells;
+                        }
+                    }
+                }
+
+                // 4. Diagonal (Top-Right to Bottom-Left)
+                for (let r = Math.max(0, row - WIN_COUNT + 1); r <= Math.min(BOARD_SIZE - WIN_COUNT, row); r++) {
+                    for (let c = Math.max(WIN_COUNT - 1, col); c <= Math.min(BOARD_SIZE - 1, col + WIN_COUNT - 1); c++) {
+                        if (r + c === row + col) { 
+                            count = 0;
+                            let winCells = [];
+                            for (let k = 0; k < WIN_COUNT; k++) {
+                                if (gameState[(r + k) * BOARD_SIZE + c - k] === player) {
+                                    count++;
+                                    winCells.push((r + k) * BOARD_SIZE + c - k);
+                                } else {
+                                    break;
+                                }
+                            }
+                            if (count === WIN_COUNT) return winCells;
+                        }
+                    }
+                }
+                
+                return false;
+            };
+
+            for (let i = 0; i < TOTAL_CELLS; i++) {
+                const winCells = checkLine(i);
+                if (winCells) return winCells;
+            }
+            return false;
+        };
+
+        // --- LOGIKA SET SCORE (tidak diubah) ---
+        const checkFinalWinner = () => {
+            if (scoreHeart === MAX_SET_SCORE) {
+                return playerHeart;
+            }
+            if (scoreX === MAX_SET_SCORE) {
+                return playerX;
+            }
+            return null;
+        }
+
+        const handleSetWin = (winner) => {
+            if (winner === playerHeart) {
+                scoreHeart++;
+            } else if (winner === playerX) {
+                scoreX++;
+            }
+            
+            updateScoreDisplay(); 
+
+            const finalWinner = checkFinalWinner();
+            
+            if (finalWinner) {
+                const winnerIcon = getPlayerDisplay(finalWinner);
+                finalWinnerMessage.innerHTML = `Selamat! ${winnerIcon} ${finalWinner === playerHeart ? 'Kamu' : 'Temanmu/Komputer'} adalah Pemenang hatiku yang sesungguhnya`;
+                finalWinnerMessage.classList.remove('hidden');
+                resetButton.textContent = "Main Set Baru";
+                gameActive = false; 
+                playSound(winSound);
+            } else {
+                resetButton.textContent = "Main Lagi (Set Lanjut)";
+                handleStatusDisplay(`Set ke-${scoreHeart + scoreX + 1} akan segera dimulai. ${getPlayerDisplay(currentPlayer)} Memulai.`);
+                playSound(winSound);
+            }
+        }
+
+
+        const handleResultValidation = () => {
+            const winCells = checkWin();
+            
+            if (winCells) {
+                handleStatusDisplay(''); 
+                endGameMessage.classList.remove('hidden');
+                gameActive = false;
+                winCells.forEach(index => cells[index].classList.add('win-cell'));
+                handleSetWin(currentPlayer);
+                return true;
+            }
+
+            let roundDraw = !gameState.includes("");
+            if (roundDraw) {
+                handleStatusDisplay(`Game Selesai! Tidak ada yang menang... Coba Lagi!`);
+                endGameMessage.textContent = `DRAW! Coba Lagi...`;
+                endGameMessage.classList.remove('hidden');
+                gameActive = false;
+                resetButton.textContent = "Main Lagi (Set Lanjut)";
+                playSound(tieSound);
+                return true;
+            }
+            return false;
+        };
+
+        const handleCellPlayed = (clickedCell, clickedCellIndex) => {
+            gameState[clickedCellIndex] = currentPlayer;
+            updateCellDisplay(clickedCell, currentPlayer);
+            playSound(clickSound); 
+        };
+
+        const handleCellClick = (event) => {
+            const clickedCell = event.target;
+            const clickedCellIndex = parseInt(clickedCell.getAttribute('data-cell-index'));
+
+            if (gameState[clickedCellIndex] !== "" || !gameActive || (isVsComputer && currentPlayer === playerX)) {
+                return;
+            }
+            
+            handleCellPlayed(clickedCell, clickedCellIndex);
+            
+            if (handleResultValidation()) {
+                return;
+            }
+
+            switchPlayer();
+
+            if (isVsComputer && currentPlayer === playerX) {
+                setTimeout(computerMove, 500); 
+            }
+        };
+
+        // --- LOGIKA KOMPUTER (tidak diubah) ---
+        const computerMove = () => {
+            if (!gameActive) return;
+
+            const emptyCells = gameState.map((val, index) => val === "" ? index : null).filter(val => val !== null);
+            if (emptyCells.length === 0) return;
+
+            const checkWinningMove = (player) => {
+                for (const index of emptyCells) {
+                    gameState[index] = player;
+                    if (checkWin()) {
+                        gameState[index] = ""; 
+                        return index;
+                    }
+                    gameState[index] = ""; 
+                }
+                return null;
+            };
+
+            let move = null;
+            move = checkWinningMove(playerX);
+            
+            if (move === null) {
+                move = checkWinningMove(playerHeart);
+            }
+
+            if (move === null) {
+                move = emptyCells[Math.floor(Math.random() * emptyCells.length)];
+            }
+
+            if (move !== null) {
+                const clickedCell = cells[move];
+                handleCellPlayed(clickedCell, move);
+
+                if (!handleResultValidation()) {
+                    switchPlayer();
+                }
+            }
+        };
+
+        // --- MANAJEMEN MODE & RESET (tidak diubah) ---
+        
+        const renderBoard = () => {
+            gameBoard.innerHTML = ''; 
+            for (let i = 0; i < TOTAL_CELLS; i++) {
+                const cell = document.createElement('div');
+                cell.classList.add('cell');
+                cell.setAttribute('data-cell-index', i);
+                cell.addEventListener('click', handleCellClick);
+                gameBoard.appendChild(cell);
+            }
+            cells = document.querySelectorAll('.cell'); 
+        }
+
+        const handleRestartGame = (resetSetScore = false) => {
+            if (resetSetScore) {
+                scoreHeart = 0;
+                scoreX = 0;
+            }
+            
+            gameActive = true;
+            currentPlayer = playerHeart;
+            gameState = Array(TOTAL_CELLS).fill("");
+            
+            updateScoreDisplay(); 
+            handleStatusDisplay(`Giliran Player ${getPlayerDisplay(playerHeart)}`);
+            endGameMessage.classList.add('hidden');
+            finalWinnerMessage.classList.add('hidden');
+
+            cells.forEach(cell => {
+                cell.innerHTML = "";
+                cell.classList.remove('taken', 'player-heart', 'player-x', 'win-cell');
+            });
+            resetButton.textContent = "Main Lagi (Set Lanjut)";
+        };
+        
+        const showTutorial = (vsComputer) => {
+            const modeText = vsComputer ? "Vs Komputer" : "Vs Teman";
+            const rules = `
+                <div id="tutorial">
+                    <h3>Cara Main: Tic-Tac-Toe 4x4 ${modeText}</h3>
+                    <ul>
+                        <li><strong>Tujuan:</strong> Kamu harus mendapatkan <b> 3 ikon</b> milikmu secara berurutan (horizontal, vertikal, atau diagonal) di papan 4x4.</li>
+                        <li><strong>Mode Set:</strong> Untuk memenangkan pertandingan, kamu harus memenangkan <b>${MAX_SET_SCORE}</b> ronde.</li>
+                        <li><strong>Giliran:</strong> ${getPlayerDisplay(playerHeart)} (Kamu) selalu memulai di ronde pertama.</li>
+                        <li><strong>Klik:</strong> Klik salah satu kotak kosong untuk meletakkan ikon fotomu.</li>
+                        <li><strong>Komputer:</strong> Jika bermain vs Komputer, Komputer akan bergerak setelah kamu.</li>
+                        <li><strong>Menang:</strong> Setelah kamu kamu mendapat 1 skor dapam set pertama. Pertandingan berlanjut hingga ada yang mencapai skor ${MAX_SET_SCORE}.</li>
+                    </ul>
+                    <button class="start-game-button" onclick="startGame(${vsComputer}, true)">Mulai Pertandingan!</button>
+                </div>
+            `;
+            tutorialScreen.innerHTML = rules;
+            tutorialScreen.classList.remove('hidden');
+            modeFriendButton.classList.add('hidden');
+            modeComputerButton.classList.add('hidden');
+        }
+
+        const startGame = (vsComputer, fromTutorial = false) => {
+            if (!fromTutorial) {
+                showTutorial(vsComputer);
+                return;
+            }
+            
+            isVsComputer = vsComputer;
+            modeSelection.classList.add('hidden');
+            gameScreen.classList.remove('hidden');
+            
+            renderBoard(); 
+            handleRestartGame(true); 
+        };
+
+        const backToModeSelection = () => {
+            gameScreen.classList.add('hidden');
+            modeSelection.classList.remove('hidden');
+            tutorialScreen.classList.add('hidden');
+            modeFriendButton.classList.remove('hidden');
+            modeComputerButton.classList.remove('hidden');
+        };
+
+        // --- EVENT LISTENERS ---
+        modeFriendButton.addEventListener('click', () => startGame(false));
+        modeComputerButton.addEventListener('click', () => startGame(true));
+        
+        resetButton.addEventListener('click', () => {
+            const resetSet = checkFinalWinner() !== null;
+            handleRestartGame(resetSet);
+        });
+        
+        backToModeButton.addEventListener('click', backToModeSelection);
+    </script>
+</body>
+</html>

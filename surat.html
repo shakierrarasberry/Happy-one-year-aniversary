@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Surat Buat Kamu, Cintaku</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <audio id="background-music" loop>
+        <source src="happyness.mp3" type="audio/mpeg">
+        <source src="your_anniversary_song.ogg" type="audio/ogg">
+    </audio>
+
+    <style>
+
+        :root {
+            /* Warna dan Tema Surat */
+            --primary-color: #C69FA2; /* Pink Muda */
+            --secondary-color: #8F6C66; /* Cokelat Tua */
+            --text-color: var(--secondary-color);
+            --highlight-yellow: #fddb92; 
+            --highlight-pink: var(--primary-color);
+            --header-color: var(--primary-color);
+            --dear-color: var(--secondary-color);
+            --envelope-main: var(--primary-color);
+            --envelope-inner: #fce4ec; 
+
+            /* Durasi Animasi */
+            --flap-duration: 0.8s; 
+            --letter-slide-duration: 1.5s; 
+            --fade-duration: 0.5s;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: white;
+            overflow-x: hidden;
+        }
+
+        #envelope-container {
+            cursor: pointer;
+            position: fixed;
+            z-index: 100;
+            perspective: 1000px;
+            width: 300px;
+            height: 200px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.25);
+            border-radius: 10px;
+            transition: opacity var(--fade-duration) ease-in-out, transform var(--fade-duration) ease-in-out;
+        }
+        
+        .envelope {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            border-radius: 10px;
+        }
+
+        .envelope-body {
+            background-color: var(--envelope-inner);
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 10px;
+            z-index: 1;
+        }
+        
+        .envelope-back {
+            background-color: var(--envelope-main);
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 10px;
+            z-index: 0;
+            clip-path: polygon(0 100%, 100% 100%, 100% 25%, 50% 75%, 0 25%);
+        }
+
+        .envelope-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 50%;
+            background-color: var(--envelope-main);
+            clip-path: polygon(0 0, 100% 0, 50% 100%);
+            transform-origin: top;
+            transition: transform var(--flap-duration) cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 2;
+            border-top-left-radius: 10px;
+            border-top-right-radius: 10px;
+        }
+
+        .letter-inside {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 90%;
+            height: 90%;
+            margin: 5%;
+            background-color: white;
+            z-index: 0;
+            border-radius: 5px;
+            box-shadow: 0 0 5px rgba(0, 0, 0, 0.1);
+            transform: translateY(0);
+            transition: transform var(--letter-slide-duration) ease-out;
+        }
+
+        .heart {
+            position: absolute;
+            top: 45%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-size: 30px;
+            z-index: 3;
+            transition: opacity 0.2s;
+        }
+
+        .open .envelope-flap {
+            transform: rotateX(180deg);
+        }
+        
+        .open .heart {
+            opacity: 0;
+        }
+
+        .slide-out .letter-inside {
+            transform: translateY(-200px); 
+        }
+        
+        .clicked {
+            opacity: 0;
+            transform: scale(0.9) translateY(-20px);
+            pointer-events: none;
+        }
+
+        #letter-wrapper {
+            opacity: 0;
+            transition: opacity var(--fade-duration) ease-in;
+            padding: 20px;
+            width: 100%;
+            max-width: 700px;
+            display: none;
+            box-sizing: border-box;
+            background-color: white;
+        }
+        
+        #letter-container {
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.05);
+            padding: 40px 30px; 
+            position: relative;
+            min-height: 80vh;
+        }
+
+        #letter-content {
+            color: var(--text-color);
+            line-height: 1.8;
+            font-size: 17px;
+            padding: 20px 0;
+        }
+
+        .highlight-yellow, .highlight-pink {
+            padding: 2px 5px;
+            border-radius: 5px;
+            display: inline;
+            box-decoration-break: clone;
+        }
+        
+        .highlight-yellow { background-color: var(--highlight-yellow); }
+        .highlight-pink { background-color: var(--highlight-pink); }
+        .text-strong { font-weight: 600; }
+
+        h1 {
+            color: var(--header-color);
+            font-weight: 700;
+            font-size: 2.2em;
+            margin-bottom: 5px;
+        }
+        
+        h2 {
+            color: var(--dear-color);
+            font-weight: 700;
+            font-size: 1.5em;
+            margin-bottom: 20px;
+        }
+        
+        .pink-heart::after {
+            content: '💗';
+            margin-left: 5px;
+        }
+        
+        .star-dekorasi {
+            color: var(--secondary-color);
+            margin-right: 5px;
+        }
+
+        .decor-photo-frame {
+            width: 100%;
+            max-width: 400px;
+            height: auto;
+            border-radius: 10px;
+            margin: 0 auto 30px;
+            display: block;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* === STYLING UNTUK TOMBOL VIDEO === */
+        #video-button {
+            display: block;
+            width: fit-content;
+            margin: 40px auto 20px;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 50px;
+            background-color: var(--primary-color);
+            color: white;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(198, 159, 162, 0.5);
+            transition: all 0.3s ease;
+        }
+        #video-button:hover {
+            background-color: var(--secondary-color);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(143, 108, 102, 0.4);
+        }
+
+
+        /* === STYLING UNTUK MODAL VIDEO === */
+        .video-modal {
+            display: none; 
+            position: fixed; 
+            z-index: 200; 
+            left: 0;
+            top: 0;
+            width: 100%; 
+            height: 100%; 
+            overflow: auto; 
+            background-color: rgba(0,0,0,0.85);
+            padding-top: 60px;
+        }
+
+        .modal-content {
+            margin: auto;
+            display: block;
+            width: 80%;
+            max-width: 800px;
+            animation-name: zoom;
+            animation-duration: 0.6s;
+            position: relative;
+        }
+
+        @keyframes zoom {
+            from {transform:scale(0)} 
+            to {transform:scale(1)}
+        }
+        
+        .video-container {
+            position: relative;
+            padding-bottom: 56.25%; /* 16:9 aspect ratio */
+            height: 0;
+            overflow: hidden;
+            background-color: black;
+        }
+        
+        /* Untuk elemen <video> agar responsif */
+        .video-container video {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* The Close Button */
+        .close-button {
+            position: absolute;
+            top: -30px;
+            right: 0px; 
+            color: #f1f1f1;
+            font-size: 40px;
+            font-weight: bold;
+            transition: 0.3s;
+            cursor: pointer;
+        }
+
+        .close-button:hover,
+        .close-button:focus {
+            color: var(--primary-color);
+            text-decoration: none;
+            cursor: pointer;
+        }
+        
+        /* Media Queries tetap */
+        @media (max-width: 768px) {
+            #letter-container {
+                padding: 20px 15px;
+            }
+            .decor-photo-frame {
+             object-fit: cover;
+                position: static;
+                width: 100%;
+                height: 180px;
+                margin: 20px auto;
+            }
+            .modal-content {
+                width: 95%;
+            }
+            .close-button {
+                top: 0px;
+                right: 15px;
+            }
+        }
+        
+    </style>
+</head>
+<body>
+
+<div id="envelope-container">
+    <div class="envelope">
+        <div class="envelope-back"></div>
+        <div class="envelope-body">
+            <div class="letter-inside"></div>
+        </div>
+        <div class="envelope-flap"></div>
+        <div class="heart">💌</div>
+    </div>
+</div>
+
+<div id="letter-wrapper">
+    <div id="letter-container">
+        
+        
+        <div >
+            <img class="decor-photo-frame" src="wisuda.jpg">
+        </div>
+        
+        <h1>Happy 1st Anniversary, Sayangku <span class="pink-heart"></span></h1>
+    
+        <div id="letter-content">
+            <h2 style="margin-top: 0;"><span class="star-dekorasi">💌</span>Dear my love</h2>
+            
+            <p>
+                Hari ini tepat <span class="highlight-yellow text-strong">satu tahun</span> sejak kamu datang dan jadi <span class="highlight-pink text-strong">rumah kecil buat hatiku</span> — tempat aku pulang, tempat aku tenang, tempat aku merasa dicintai tanpa harus pura-pura jadi siapa pun.
+            </p>
+    
+            <p>
+                Aku masih ingat banget gimana semuanya dimulai… pelan, sederhana, tapi hangat. Siapa sangka dari obrolan kecil itu, sekarang kita udah sampai di titik ini — satu tahun yang penuh cerita, tawa, tangis, marah, rindu, dan <span class="highlight-pink text-strong">cinta yang semakin dalam</span>.
+            </p>
+    
+            <p>
+                Selama setahun ini, aku tahu aku nggak selalu mudah untuk disayang. Aku kadang keras kepala, sering ngambek tanpa alasan, ngomel hal-hal kecil yang nggak penting, dan mungkin bikin kamu capek. Tapi kamu… kamu tetap di sini. Kamu tetap milih aku, meski kamu bisa aja pergi. Kamu <span class="highlight-yellow text-strong">sabar</span>, kamu <span class="highlight-yellow text-strong">ngertiin aku lebih dari siapa pun</span>, dan kamu nggak pernah bikin aku ngerasa sendirian.
+            </p>
+
+            <p>
+                Kado ini aku buat sendiri, <span class="highlight-pink text-strong">pakai tanganku, dari hati yang bener-bener cinta sama kamu</span>.
+                Setiap benang yang aku jahit, setiap detik yang aku habisin buat nyelesainnya, semuanya penuh doa dan perasaan — semoga kamu bisa ngerasain <span class="highlight-yellow text-strong">betapa dalamnya aku mencintai kamu</span>.
+                Setiap detail kecil di dalamnya, aku isi dengan kenangan kita: tawa kamu yang aku hafal nadanya, cara kamu ngomong pelan waktu nyenengin aku, dan tatapan kamu yang selalu bikin aku ngerasa aman.
+            </p>
+    
+            <p>
+                Mungkin hasilnya nggak sempurna — tapi aku nggak mau kasih sesuatu yang cuma indah di luar, aku pengen kasih <span class="highlight-pink text-strong">sesuatu yang punya makna di dalam</span>.
+                Karena cinta kita bukan tentang <span class="highlight-yellow text-strong">mewahnya hadiah,</span> tapi tentang <span class="highlight-yellow text-strong">tulusnya usaha.</span>
+                Dan ini… bentuk kecil dari rasa terima kasihku, karena kamu nggak cuma jadi pacar, tapi juga sahabat, tempat curhat, penenang, dan <span class="highlight-yellow text-strong">motivasi terbesarku</span>.
+            </p>
+            
+            <p>
+                Aku cuma pengen kamu tahu, setiap hari bersamamu adalah <span class="highlight-pink text-strong">hadiah yang nggak bisa aku tukar dengan apa pun</span>.
+                Kamu itu bukan cuma orang yang aku cintai, tapi orang yang bikin aku pengen terus jadi <span class="highlight-yellow text-strong">versi terbaik dari diriku</span>.
+            </p>
+
+            <p>
+                Terima kasih udah milih aku, sayang.
+                Terima kasih udah bertahan, udah ngertiin, udah mau <span class="highlight-pink text-strong">terus berjuang bareng</span>.
+                Kalau tahun pertama aja udah seindah ini, aku nggak sabar buat lihat gimana tahun-tahun berikutnya — yang semoga tetap penuh cinta, tawa, dan <span class="highlight-yellow text-strong">kita</span>.
+            </p>
+            
+            <p style="font-style: italic; font-weight: 600; margin-top: 30px;">
+                Aku cinta kamu, bukan cuma untuk hari ini, tapi untuk <span class="highlight-pink text-strong">setiap hari yang akan datang</span>.<br>
+                Aku cinta kamu bukan cuma karena siapa kamu, tapi karena <span class="highlight-yellow text-strong">siapa aku saat aku bersamamu</span> — tenang, utuh, dan bahagia.
+            </p>
+
+            <p style="font-style: italic; font-weight: 700; margin-top: 20px;">
+                💗 Selamat satu tahun, cinta.
+                Terima kasih udah jadi <span class="highlight-pink text-strong">rumah terindah buat hatiku</span>.
+            </p>
+
+            <button id="video-button">
+                🎁 Klik Ini Untuk Kado Kejutan Terakhir!
+            </button>
+            
+        </div>
+    </div>
+</div>
+
+<div id="myVideoModal" class="video-modal">
+    <span class="close-button">&times;</span>
+    <div class="modal-content">
+        <div class="video-container">
+            <video id="annivVideo" controls playsinline>
+                <source src="https://drive.google.com/file/d/1a2W0SyvQEGWToFDRnGKNsg4SFZ6-iCw4/view?usp=drivesdk" type="video/mp4">
+                Maaf, browser Anda tidak mendukung pemutaran video.
+            </video>
+            </div>
+    </div>
+</div>
+
+
+<script>
+    // Ambil elemen-elemen yang dibutuhkan
+    const envelopeContainer = document.getElementById('envelope-container');
+    const letterWrapper = document.getElementById('letter-wrapper');
+    const backgroundMusic = document.getElementById('background-music');
+    
+    // Elemen Video Modal
+    const modal = document.getElementById("myVideoModal");
+    const btn = document.getElementById("video-button");
+    const closeBtn = document.getElementsByClassName("close-button")[0];
+    const videoFrame = document.getElementById("annivVideo"); // Sekarang ini elemen <video>
+
+    // Durasi Animasi
+    const flapDuration = 800;  
+    const slideDuration = 1500; 
+    const envelopeFadeoutStart = flapDuration + slideDuration - 300; 
+    const audioDelay = 2500; 
+
+    // FUNGSI PERBAIKAN: Menggunakan .pause() dan .currentTime = 0 untuk elemen <video>
+    function stopVideo() {
+        videoFrame.pause();
+        videoFrame.currentTime = 0; // Kembalikan ke detik ke-0
+    }
+
+    // === Fungsi Pembuka Amplop ===
+    envelopeContainer.addEventListener('click', function() {
+        // 1. Buka flap amplop
+        envelopeContainer.classList.add('open');
+        
+        // 2. Geser surat mini keluar
+        setTimeout(() => {
+            envelopeContainer.classList.add('slide-out'); 
+        }, 200); 
+        
+        // 3. Tampilkan surat utama dan hilangkan amplop
+        setTimeout(() => {
+            envelopeContainer.classList.add('clicked');
+            letterWrapper.style.display = 'block';
+            setTimeout(() => {
+                letterWrapper.style.opacity = '1';
+                document.body.style.overflowY = 'auto';
+            }, 50); 
+            
+        }, envelopeFadeoutStart); 
+        
+        // 4. PUTAR MUSIK
+        setTimeout(() => {
+            backgroundMusic.volume = 0.7;
+            backgroundMusic.play().catch(error => {
+                console.log("Audio play failed. Browser restrictions applied.", error);
+            });
+        }, audioDelay);
+    });
+
+    
+    // === Fungsi Tombol Video Modal ===
+    btn.onclick = function() {
+        // 1. HENTIKAN MUSIK LATAR
+        backgroundMusic.pause();
+        backgroundMusic.currentTime = 0; // Kembalikan ke awal
+
+        // 2. Tampilkan Modal Video
+        modal.style.display = "block";
+        document.body.style.overflow = "hidden"; // Blokir scroll di body
+        
+        // FUNGSI PERBAIKAN: Memutar elemen <video> dengan .play()
+        videoFrame.play().catch(error => {
+            console.log("Video play failed due to Autoplay restriction.", error);
+        });
+    }
+
+    // Ketika (x) diklik, tutup modal dan hentikan video
+    closeBtn.onclick = function() {
+        modal.style.display = "none";
+        document.body.style.overflow = "auto"; 
+        stopVideo(); // Memanggil fungsi stopVideo yang sudah diperbaiki
+    }
+
+    // Ketika mengklik di luar modal, tutup modal dan hentikan video
+    window.onclick = function(event) {
+        if (event.target == modal) {
+            modal.style.display = "none";
+            document.body.style.overflow = "auto"; 
+            stopVideo(); // Memanggil fungsi stopVideo yang sudah diperbaiki
+        }
+    }
+</script>
+
+</body>
+</html>

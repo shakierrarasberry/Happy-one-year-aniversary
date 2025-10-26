@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>playlisylt</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+    #splash-screen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000; 
+    transition: opacity 0.5s ease-out;
+    background-color: #ededed;
+}
+
+.logo {
+  margin-top: 100px;
+    width: 100%; 
+    height: 120%;
+}
+        :root {
+            --text-color: #8EA8B7;
+            --background-color: #ededed;
+            --card-bg: #ffffff;
+            --accent-color: #242D4A;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            padding: 20px 30px;
+        }
+
+        img {
+            max-width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        a {
+            text-decoration: none;
+            color: var(--text-color);
+        }
+
+        /* HEADER */
+        .top-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            font-size: 0.8em;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .left-nav {
+            display: flex;
+            gap: 15px;
+        }
+
+        .left-nav .active {
+            font-weight: 600;
+            color: var(--accent-color);
+        }
+
+        .right-profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #999;
+        }
+
+
+        /* MAIN LAYOUT */
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1fr; 
+            gap: 30px;
+            padding: 20px 0;
+        }
+
+        /* MUSIC PLAYER */
+        .music-player-area {
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .vinyl-container {
+            position: relative;
+            max-width: 350px;
+            margin: 0 auto;
+        }
+
+        .vinyl-image {
+            width: 250px;
+            height: 250px;
+            border-radius: 90%;
+            margin-top: ;
+            object-fit: cover;
+            transition: transform 0.5s ease-out;
+        }
+        
+        .vinyl-image.playing {
+            animation: spin 3s linear infinite;
+        }
+
+        .controls {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            display: flex;
+            gap: 15px;
+            background-color: rgba(255, 255, 255, 0.8);
+            border-radius: 50px;
+            padding: 8px 15px;
+        }
+
+        .control-btn {
+            background: none;
+            border: none;
+            font-size: 1.2em;
+            cursor: pointer;
+            color: var(--text-color);
+        }
+
+        .play-pause {
+            font-size: 1.5em;
+            font-weight: 700;
+        }
+
+        .song-info {
+            text-align: center;
+            padding-top: 20px;
+        }
+
+        .song-title {
+            font-size: 2em;
+            margin-bottom: 5px;
+            font-weight: 700;
+        }
+
+        .artist-name {
+            color: #999;
+            font-size: 1em;
+            margin-bottom: 10px;
+        }
+
+        .song-description {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 15px;
+        }
+
+
+
+        /* PLAYLIST */
+        .playlist-sidebar {
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .playlist-title {
+            font-size: 1.5em;
+            margin-bottom: 15px;
+        }
+
+        .playlist-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            border-radius: 10px;
+            background-color: #fcfcfc;
+            border: 1px solid #f0f0f0;
+            transition: background-color 0.3s;
+            cursor: pointer;
+        }
+
+        .playlist-item.active {
+    position: relative;
+    border: 2px solid #242D4A; 
+    color: #242D4A;
+    
+}
+
+        .playlist-item.active .item-creator {
+            color: #242D4A;
+        }
+
+        .playlist-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .item-name {
+            font-weight: 600;
+        }
+
+        .item-creator {
+            font-size: 0.8em;
+            color: #999;
+        }
+
+        .playlist-item:not(.active) .item-creator {
+             color: #999;
+        }
+
+        .more-link {
+            font-size: 0.8em;
+            text-align: center;
+            padding-top: 15px;
+            color: #666;
+        }
+
+        /* RESPONSIVE */
+        @media (min-width: 768px) {
+            .main-layout {
+                grid-template-columns: 2fr 1fr;
+                gap: 50px;
+            }
+
+            .music-player-area {
+                gap: 30px;
+            }
+
+            .vinyl-container {
+                max-width: none;
+            }
+
+            .song-info {
+                padding-top: 0;
+                text-align: left;
+                max-width: 80%;
+                margin: 0 auto 0 0;
+            }
+            
+            .playlist-sidebar {
+                padding-top: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+  
+      <div id="splash-screen">
+        <img src="logo.jpg" alt="Logo Instagram" class="logo">
+        <
+    </div>
+
+
+  
+  
+    <audio id="audio-player" src=""></audio>
+        
+    <header class="top-header">
+        <div class="left-nav">
+            <a href="index.html">home</a>
+            <a href="game.html">game</a>
+            <a href="#" class="active">playlist</a>
+        </div>
+        <div class="right-profile">
+            <span class="followers">ᯓ★ . ! ₊˚ 🎧 ๋࣭ ⭑</span>
+        </div>
+    </header>
+
+    <main class="main-layout">
+        <section class="music-player-area">
+            <div class="vinyl-container">
+                <img src="bb.png" alt="Vinyl Record" class="vinyl-image">
+                <div class="controls">
+                    <button class="control-btn prev-btn">«</button>
+                    <button class="control-btn play-pause">▶︎</button>
+                    <button class="control-btn next-btn">»</button>
+                </div>
+            </div>
+
+            <div class="song-info">
+                <h2 class="song-title">Song Title</h2>
+                <p class="artist-name">Artist Name</p>
+                <p class="song-description">Song Description goes here.</p>
+
+            </div>
+
+
+        </section>
+
+        <aside class="playlist-sidebar">
+            <h3 class="playlist-title">Playlist</h3>
+            
+            <div class="playlist-item" data-index="0">
+                <img src="bone.jpeg" alt="User" class="playlist-avatar">
+                <div class="item-details">
+                    <p class="item-name">to the bone</p>
+                    <p class="item-creator">pamungkas</p>
+                </div>
+            </div>
+
+            <div class="playlist-item" data-index="1">
+                <img src="here.jpeg" alt="User" class="playlist-avatar">
+                <div class="item-details">
+                    <p class="item-name">here with me</p>
+                    <p class="item-creator">D4dv</p>
+                </div>
+            </div>
+
+            <div class="playlist-item" data-index="2">
+                <img src="until.jpg" alt="User" class="playlist-avatar">
+                <div class="item-details">
+                    <p class="item-name">until i found you</p>
+                    <p class="item-creator">stephen sanchez</p>
+                </div>
+            </div>
+
+            <div class="playlist-item" data-index="3">
+                <img src="payung.jpeg" alt="User" class="playlist-avatar">
+                <div class="item-details">
+                    <p class="item-name">untuk perempuan yang sedang dalam pelukan</p>
+                    <p class="item-creator">payung teduh</p>
+                </div>
+            </div>
+            
+            <p class="more-link">website ini buatan pacar muu, shakira yang cantippp😋</p>
+        </aside>
+    </main>
+
+    <div class="bottom-search-bar"></div>
+
+    <script>
+      
+      // script.js
+
+// Fungsi akan dijalankan ketika seluruh halaman (DOM) selesai dimuat
+window.onload = function() {
+    const splashScreen = document.getElementById('splash-screen');
+    const mainContent = document.getElementById('main-content');
+    
+    // Waktu tunggu di splash screen (3000 ms = 3 detik)
+    const splashDuration = 1000; 
+    
+    // Waktu transisi menghilang (harus sama dengan nilai 'transition' di CSS: 0.5s = 500ms)
+    const fadeDuration = 500; 
+
+    // Langkah 1: Atur timer untuk menghilangkan splash screen
+    setTimeout(function() {
+        // Mulai transisi: atur opasitas menjadi 0 agar memudar
+        splashScreen.style.opacity = '0'; 
+
+        // Langkah 2: Atur timer lagi untuk menyembunyikan elemen secara total setelah transisi selesai
+        setTimeout(function() {
+            splashScreen.style.display = 'none'; // Sembunyikan elemen
+            mainContent.style.display = 'block'; // Tampilkan konten utama
+        }, fadeDuration); // Tunggu sampai transisi (0.5 detik) selesai
+        
+    }, splashDuration); // Tunggu 3 detik sebelum memulai proses penghilangan
+};
+      
+      
+      
+      
+        const songs = [
+            { title: "To The Bone", artist: "Pamungkas", description: "You wanted to own my soul, I wanted to lose it in you. We were never gentle — only honest. Love didn’t ask;  it consumed.", src: "bone.mp3" },
+            { title: "Here With Me", artist: "D4dv", description: "We ran, not to escape — but to arrive. You were the calm in my storm, I was the fire in your sky. Together, we made chaos feel like home.", src: "here.mp3" },
+            { title: "Until I Found You", artist: "Stephen Sanchez", description: "He never believed in love.Until she smiled, and suddenly — everything felt possible again. She didn’t teach him how to fall. She taught him how to stay..", src: "until.mp3" },
+            { title: "Untuk Perempuan Yang Sedang Dalam Pelukan", artist: "payung Teduh", description: "We met in silence. No words, just the soft echo of a song that understood us first. Now every verse feels like a secret the world forgot to keep.", src: "payung.mp3" }
+        ];
+
+        let currentSongIndex = 0;
+        let isPlaying = false;
+
+        const audioPlayer = document.getElementById('audio-player');
+        const vinylImage = document.querySelector('.vinyl-image');
+        const playPauseBtn = document.querySelector('.play-pause');
+        const prevBtn = document.querySelector('.prev-btn');
+        const nextBtn = document.querySelector('.next-btn');
+        const songTitle = document.querySelector('.song-title');
+        const artistName = document.querySelector('.artist-name');
+        const songDescription = document.querySelector('.song-description');
+        const playlistItems = document.querySelectorAll('.playlist-item');
+
+        function loadSong(index) {
+            currentSongIndex = index;
+            const song = songs[currentSongIndex];
+            songTitle.textContent = song.title;
+            artistName.textContent = song.artist;
+            songDescription.textContent = song.description;
+            audioPlayer.src = song.src;
+            playlistItems.forEach(item => item.classList.remove('active'));
+            const activeItem = document.querySelector(`.playlist-item[data-index="${currentSongIndex}"]`);
+            if (activeItem) activeItem.classList.add('active');
+        }
+
+        function playPauseSong() {
+            if (isPlaying) {
+                audioPlayer.pause();
+                isPlaying = false;
+                vinylImage.classList.remove('playing');
+                playPauseBtn.textContent = '▶︎';
+            } else {
+                audioPlayer.play().catch(() => {
+                    alert("Browser memblokir autoplay. Silakan klik tombol Play untuk memulai.");
+                });
+                isPlaying = true;
+                vinylImage.classList.add('playing');
+                playPauseBtn.textContent = '။';
+            }
+        }
+
+        function nextSong() {
+            audioPlayer.pause(); 
+            currentSongIndex = (currentSongIndex + 1) % songs.length;
+            loadSong(currentSongIndex);
+            if (isPlaying) audioPlayer.play().catch(() => {});
+        }
+
+        function prevSong() {
+            audioPlayer.pause();
+            currentSongIndex = (currentSongIndex - 1 + songs.length) % songs.length;
+            loadSong(currentSongIndex);
+            if (isPlaying) audioPlayer.play().catch(() => {});
+        }
+
+        playPauseBtn.addEventListener('click', playPauseSong);
+        nextBtn.addEventListener('click', nextSong);
+        prevBtn.addEventListener('click', prevSong);
+
+        playlistItems.forEach(item => {
+            item.addEventListener('click', function() {
+                const index = parseInt(this.getAttribute('data-index'));
+                if (index !== currentSongIndex) {
+                    loadSong(index);
+                    if (!isPlaying) playPauseSong();
+                    else audioPlayer.play().catch(() => {});
+                } else if (!isPlaying) playPauseSong();
+            });
+        });
+
+        audioPlayer.addEventListener('ended', nextSong);
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadSong(currentSongIndex);
+        });
+        
+        
+        
+        const activeItem = document.querySelector(`.playlist-item[data-index="${currentSongIndex}"]`);
+if (activeItem) {
+    activeItem.classList.add('active');
+    
+} 
+
+        
+        
+    </script>
+</body>
+</html>

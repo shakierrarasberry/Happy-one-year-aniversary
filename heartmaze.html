@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <title> Heart Maze (mobile)</title>
+  <style>
+    :root{--bg:#EDEDED;--pink:#ffd6e8;--wall:#c2185b;--accent:#ff6b9a}
+    html,body{height:100%;margin:0;font-family:Poppins;background:var(--bg);-webkit-tap-highlight-color:transparent}
+    .app{display:flex;flex-direction:column;align-items:center;gap:12px;padding:12px}
+    h1{margin:6px 0;font-size:18px;color:#333;text-align:center}
+    #gameWrap{width:100%;max-width:520px;aspect-ratio:1.05/1;position:relative;border-radius:18px;background:linear-gradient(180deg,var(--pink),#ffeef6)}
+    svg{width:100%;height:100%;display:block}
+    .hud{display:flex;gap:8px;align-items:center;justify-content:center}
+    .btn{background:var(--accent);color:white;padding:8px 12px;border-radius:10px;border:none;font-weight:600}
+    .small{font-size:13px;padding:6px 8px}
+    .controls{position:absolute;left:8px;bottom:8px;display:flex;gap:8px}
+    .controls .dir{width:44px;height:44px;border-radius:8px;background:rgba(255,255,255,.9);color : color: #666;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+    .msg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(255,255,255,.95);padding:18px;border-radius:12px;display:none;flex-direction:column;align-items:center;gap:8px}
+    .msg.show{display:flex}
+    .footer{font-size:12px;color:#666;text-align:center;margin-top:6px margin-bottom:20px;}
+    @media (max-width:420px){h1{font-size:16px}.controls{left:6px;bottom:6px}.btn{padding:8px 10px}}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1 style="font-size: 2em;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-transform: capitalize;
+            font-family: var(--body-font);
+            color : #c2185b;
+           ">Heart Maze</h1>
+    <div id="gameWrap">
+      <svg id="svg" viewBox="0 0 600 630" preserveAspectRatio="xMidYMid meet"></svg>
+      <div class="controls" style="color:#666; ">
+        <div class="dir" id="up">▲</div>
+        <div class="dir" id="left">◀</div>
+        <div class="dir" id="right">▶</div>
+        <div class="dir" id="down">▼</div>
+      </div>
+      <div class="msg" id="msg">
+        <strong id="msgTitle">You A-MAZE Me 💕</strong>
+        <div id="msgSub">Kamu berhasil! Mau coba lagi?</div>
+        <div style="display:flex;gap:8px"><button class="btn" id="retry">Ulangi</button><button class="btn small" id="closeMsg">Tutup</button></div>
+      </div>
+    </div>
+    <div class="hud"><button class="btn" id="solve">Tunjukkan solusi</button><button class="btn small" id="hint">Beri petunjuk</button></div>
+    
+
+  </div>
+    <div style="margin:20px; color:#666;">
+      <h2 style="font-size: 1.5em; color: #C69FA2; margin-top: 100px; text-align: center;"> Tutorial Cara Bermain Heart Maze </h2>
+    <hr style="border: none; border-top: 1px solid #C69FA2; margin: 10px 0;">
+
+    <p style="color: #666; line-height: 1.5;">Selamat datang di <b>Heart Maze!</b>  Tujuannya adalah <b>bawa</b> (bola merah) dari titik 'Start' ke titik 'Fin' tanpa menabrak dinding.</p>
+
+    <h3 style="font-size: 1.2em; color: #C69FA2; margin-top: 45px;">Kontrol Permainan</h3>
+    <ul style="list-style: disc; margin-left: 20px; padding: 0; margin-top:-15px;">
+        <li> <b>Tombol Arah: </b> Gunakan tombol panah (`▲`, `▼`, `◀`, `▶`) di kiri bawah kotak game untuk bergerak satu sel per klik.</li>
+        <li> <b>Sentuhan/Drag (Mobile):</b> Tekan/klik di dalam labirin, lalu geser jari/kursor kamu ke sel yang berdekatan. Pemain akan bergerak jika jalannya terbuka.</li>
+    </ul>
+
+    <h3 style="font-size: 1.2em; color: #C69FA2; margin-top: 45px;">Fitur Bantuan</h3>
+    <ul style="list-style: circle; margin-left: 20px; padding: 0; margin-top:-15px; margin-bottom:30px;">
+        <li><b>Tunjukkan solusi:</b> Menggambar seluruh jalur solusi di labirin. Klik lagi untuk menyembunyikan.</li>
+        <li><b>Beri petunjuk:</b> Menandai sel berikutnya yang harus kamu tuju di jalur solusi dengan lingkaran yang berkedip sebentar.</li>
+    </ul>
+
+    <div class="footer" style="margin-bottom:30px;">website ini buatan pacar muu, shakira yang cantippp😋</div>
+    </div>
+    
+
+    
+    
+<audio id="bgm" loop>
+    <source src="Likeadino.mp3" type="audio/mpeg">
+    Browser Anda tidak mendukung elemen audio.
+</audio>
+
+
+
+
+
+<script>
+// Heart Maze game (single-file). Maze is generated on a grid and clipped to a heart-shaped path.
+const svg = document.getElementById('svg');
+const WIDTH = 600, HEIGHT = 630;
+svg.setAttribute('viewBox', `0 0 ${WIDTH} ${HEIGHT}`);
+
+// heart path (nice smooth heart) scaled for viewBox
+const heartPathStr = `M300 90
+  C 250 30, 120 60, 150 195
+  C 170 280, 300 420, 300 420
+  C 300 420, 430 280, 450 195
+  C 480 60, 350 30, 300 90 Z`;
+
+// draw heart outline (just for visual)
+const heartOutline = document.createElementNS('http://www.w3.org/2000/svg','path');
+heartOutline.setAttribute('d', heartPathStr);
+heartOutline.setAttribute('fill','none');
+heartOutline.setAttribute('stroke','#ffb6d5');
+heartOutline.setAttribute('stroke-width','18');
+svg.appendChild(heartOutline);
+
+// Path2D for point-in-heart tests (use canvas trick)
+const testCanvas = document.createElement('canvas');
+testCanvas.width = WIDTH; testCanvas.height = HEIGHT;
+const tctx = testCanvas.getContext('2d');
+const p2 = new Path2D(heartPathStr);
+
+// Maze grid params
+const COLS = 28; // columns
+const ROWS = Math.round(COLS * (HEIGHT/WIDTH));
+const cellW = WIDTH / COLS;
+const cellH = HEIGHT / ROWS;
+
+// build cell centers and mark which are inside heart
+const cells = [];
+for(let r=0;r<ROWS;r++){
+  cells[r]=[];
+  for(let c=0;c<COLS;c++){
+    const cx = c*cellW + cellW/2;
+    const cy = r*cellH + cellH/2;
+    const inside = tctx.isPointInPath(p2, cx, cy);
+    cells[r][c] = {r,c,inside,visited:false,walls:{N:true,S:true,E:true,W:true}};
+  }
+}
+
+// get neighbors (4-way) inside bounds and inside heart
+function neighbors(cell){
+  const {r,c}=cell; const out=[];
+  const deltas=[[-1,0,'N'],[1,0,'S'],[0,1,'E'],[0,-1,'W']];
+  for(const [dr,dc,dir] of deltas){
+    const nr=r+dr,nc=c+dc;
+    if(nr>=0 && nr<ROWS && nc>=0 && nc<COLS){
+      const n = cells[nr][nc];
+      if(n.inside) out.push({cell:n,dir});
+    }
+  }
+  return out;
+}
+
+// carve maze using randomized DFS (only inside-heart cells)
+function carveMaze(){
+  // find a starting cell inside near top center
+  let startCell=null;
+  for(let r=0;r<ROWS && !startCell;r++){
+    for(let c=0;c<COLS;c++){
+      if(cells[r][c].inside){ startCell=cells[r][c]; break; }
+    }
+  }
+  // stack DFS
+  const stack=[startCell];
+  startCell.visited=true;
+  while(stack.length){
+    const current = stack[stack.length-1];
+    const neigh = neighbors(current).filter(n=>!n.cell.visited);
+    if(neigh.length===0){ stack.pop(); continue; }
+    const pick = neigh[Math.floor(Math.random()*neigh.length)];
+    const ncell = pick.cell; const dir = pick.dir;
+    // knock down walls between current and ncell
+    if(dir==='N'){ current.walls.N=false; ncell.walls.S=false; }
+    if(dir==='S'){ current.walls.S=false; ncell.walls.N=false; }
+    if(dir==='E'){ current.walls.E=false; ncell.walls.W=false; }
+    if(dir==='W'){ current.walls.W=false; ncell.walls.E=false; }
+    ncell.visited=true; stack.push(ncell);
+  }
+}
+
+carveMaze();
+
+// find start(top) and finish(bottom) cells: choose cell nearest to top-center and bottom-center inside
+function findEndpoint(pos){
+  let best=null; let bestD=Infinity;
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
+    const cell=cells[r][c]; if(!cell.inside) continue;
+    const cx=c*cellW+cellW/2, cy=r*cellH+cellH/2;
+    const d = Math.hypot(cx-pos.x, cy-pos.y);
+    if(d<bestD){ bestD=d; best=cell; }
+  }
+  return best;
+}
+const startCell = findEndpoint({x:WIDTH/2,y:20});
+const finishCell = findEndpoint({x:WIDTH/2,y:HEIGHT-20});
+
+// draw maze walls as SVG lines for cells inside heart
+const wallsGroup = document.createElementNS('http://www.w3.org/2000/svg','g');
+wallsGroup.setAttribute('stroke', '#c2185b');
+wallsGroup.setAttribute('stroke-width', Math.min(cellW,cellH)/6);
+wallsGroup.setAttribute('stroke-linecap','round');
+svg.appendChild(wallsGroup);
+
+for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
+  const cell=cells[r][c]; if(!cell.inside) continue;
+  const x=c*cellW, y=r*cellH;
+  // each wall as line if true
+  if(cell.walls.N){ const l=document.createElementNS('http://www.w3.org/2000/svg','line'); l.setAttribute('x1',x); l.setAttribute('y1',y); l.setAttribute('x2',x+cellW); l.setAttribute('y2',y); wallsGroup.appendChild(l); }
+  if(cell.walls.S){ const l=document.createElementNS('http://www.w3.org/2000/svg','line'); l.setAttribute('x1',x); l.setAttribute('y1',y+cellH); l.setAttribute('x2',x+cellW); l.setAttribute('y2',y+cellH); wallsGroup.appendChild(l); }
+  if(cell.walls.W){ const l=document.createElementNS('http://www.w3.org/2000/svg','line'); l.setAttribute('x1',x); l.setAttribute('y1',y); l.setAttribute('x2',x); l.setAttribute('y2',y+cellH); wallsGroup.appendChild(l); }
+  if(cell.walls.E){ const l=document.createElementNS('http://www.w3.org/2000/svg','line'); l.setAttribute('x1',x+cellW); l.setAttribute('y1',y); l.setAttribute('x2',x+cellW); l.setAttribute('y2',y+cellH); wallsGroup.appendChild(l); }
+}
+
+// render Start and Finish markers
+function mkMarker(cell,label,color){
+  const g=document.createElementNS('http://www.w3.org/2000/svg','g');
+  const cx=cell.c*cellW+cellW/2, cy=cell.r*cellH+cellH/2;
+  const circle=document.createElementNS('http://www.w3.org/2000/svg','circle');
+  circle.setAttribute('cx',cx);circle.setAttribute('cy',cy);circle.setAttribute('r',Math.min(cellW,cellH)/3);
+  circle.setAttribute('fill',color);circle.setAttribute('opacity',.95);
+  const t=document.createElementNS('http://www.w3.org/2000/svg','text');
+  t.setAttribute('x',cx);t.setAttribute('y',cy+4);t.setAttribute('text-anchor','middle');t.setAttribute('font-size',Math.min(cellW,cellH)/3.2);
+  t.setAttribute('fill','#fff');t.textContent=label;
+  g.appendChild(circle);g.appendChild(t);svg.appendChild(g);
+}
+mkMarker(startCell,'Start','#ff6b9a');
+mkMarker(finishCell,'Fin','#ff3b7a');
+
+// player
+let playerCell = startCell;
+const player = document.createElementNS('http://www.w3.org/2000/svg','circle');
+player.setAttribute('r',Math.min(cellW,cellH)/4);
+player.setAttribute('fill','#ff2e63'); player.setAttribute('cx',playerCell.c*cellW+cellW/2); player.setAttribute('cy',playerCell.r*cellH+cellH/2);
+player.setAttribute('stroke','#fff'); player.setAttribute('stroke-width',2);
+svg.appendChild(player);
+
+// helper: move player to cell (with animation)
+function movePlayerTo(cell){
+  if(!cell) return;
+  playerCell = cell;
+  const nx = cell.c*cellW+cellW/2, ny = cell.r*cellH+cellH/2;
+  player.setAttribute('cx',nx); player.setAttribute('cy',ny);
+  // check finish
+  if(cell===finishCell) showMsg(true);
+}
+
+// pathfinding to show solution (BFS)
+function findPath(from,to){
+  const q=[from]; const prev = new Map(); prev.set(from, null);
+  while(q.length){
+    const cur = q.shift(); if(cur===to) break;
+    for(const nb of neighbors(cur)){
+      const n = nb.cell; if(prev.has(n)) continue;
+      // check if wall between cur and n is open
+      const dr = n.r - cur.r, dc = n.c - cur.c;
+      if(dr===-1 && cur.walls.N) continue;
+      if(dr===1 && cur.walls.S) continue;
+      if(dc===-1 && cur.walls.W) continue;
+      if(dc===1 && cur.walls.E) continue;
+      prev.set(n, cur); q.push(n);
+    }
+  }
+  if(!prev.has(to)) return null;
+  const path=[]; let cur=to; while(cur){ path.push(cur); cur=prev.get(cur);} path.reverse(); return path;
+}
+
+let solutionPath = findPath(startCell, finishCell);
+let solutionSvg = null;
+let hintStep = 0; // State baru untuk menyimpan langkah petunjuk
+
+function drawSolution(){
+  if(!solutionPath) return;
+  if(solutionSvg) solutionSvg.remove();
+  const g=document.createElementNS('http://www.w3.org/2000/svg','g');
+  for(let i=0;i<solutionPath.length-1;i++){
+    const a=solutionPath[i], b=solutionPath[i+1];
+    const x1=a.c*cellW+cellW/2, y1=a.r*cellH+cellH/2;
+    const x2=b.c*cellW+cellW/2, y2=b.r*cellH+cellH/2;
+    const l=document.createElementNS('http://www.w3.org/2000/svg','line');
+    l.setAttribute('x1',x1); l.setAttribute('y1',y1); l.setAttribute('x2',x2); l.setAttribute('y2',y2);
+    l.setAttribute('stroke','#ff9bbd'); l.setAttribute('stroke-width',Math.min(cellW,cellH)/6); l.setAttribute('stroke-linecap','round'); l.setAttribute('opacity',0.6);
+    g.appendChild(l);
+  }
+  svg.appendChild(g); solutionSvg = g;
+}
+
+// Global state for toggling solution
+let isSolutionVisible = false;
+
+// KODE BARU: Inisialisasi audio dan flag untuk memastikan audio hanya diputar sekali
+const bgm = document.getElementById('bgm');
+let isMusicStarted = false;
+
+function startMusicOnce() {
+    if (!isMusicStarted) {
+        // Coba putar audio. Ini mungkin gagal jika browser tidak mengizinkan.
+        bgm.volume = 0.5; // Atur volume agar tidak terlalu keras
+        bgm.play().then(() => {
+            isMusicStarted = true;
+        }).catch(error => {
+            console.log("Audio play failed. Browser requires more user interaction.", error);
+        });
+    }
+}
+
+// controls
+document.getElementById('solve').addEventListener('click', ()=>{ 
+  // Modifikasi: Tampilkan/sembunyikan solusi saat diklik
+  if (isSolutionVisible) {
+    if (solutionSvg) solutionSvg.remove();
+    solutionSvg = null;
+    isSolutionVisible = false;
+  } else {
+    drawSolution();
+    isSolutionVisible = true;
+  }
+});
+
+document.getElementById('hint').addEventListener('click', ()=>{
+  // Modifikasi: Memberi petunjuk sedikit demi sedikit
+  const path = solutionPath; 
+  if(!path) return; 
+
+  // Temukan indeks pemain saat ini dalam solutionPath
+  let playerIndex = -1;
+  for(let i=0; i<path.length; i++){
+      if(path[i] === playerCell){
+          playerIndex = i;
+          break;
+      }
+  }
+
+  // Jika pemain tidak di jalur solusi atau sudah di finish, reset atau jangan beri petunjuk
+  if(playerIndex === -1 || playerIndex >= path.length - 1) {
+      // flash the finish marker if close or at end
+      const hint = finishCell;
+      const h = document.createElementNS('http://www.w3.org/2000/svg','circle');
+      const cx=hint.c*cellW+cellW/2, cy=hint.r*cellH+cellH/2;
+      h.setAttribute('cx',cx); h.setAttribute('cy',cy); h.setAttribute('r',Math.min(cellW,cellH)/5); h.setAttribute('fill','#ffd6e8'); h.setAttribute('stroke','#ff3b7a'); h.setAttribute('stroke-width',2);
+      svg.appendChild(h); setTimeout(()=>h.remove(),1200);
+      return;
+  }
+
+  // Petunjuk adalah sel berikutnya setelah pemain di jalur solusi
+  const nextStepIndex = playerIndex + 1;
+  const hint = path[nextStepIndex];
+
+  // flash a marker
+  const h = document.createElementNS('http://www.w3.org/2000/svg','circle');
+  const cx=hint.c*cellW+cellW/2, cy=hint.r*cellH+cellH/2;
+  h.setAttribute('cx',cx); h.setAttribute('cy',cy); h.setAttribute('r',Math.min(cellW,cellH)/5); h.setAttribute('fill','#ffd6e8'); h.setAttribute('stroke','#ff3b7a'); h.setAttribute('stroke-width',2);
+  svg.appendChild(h); setTimeout(()=>h.remove(),1200);
+});
+
+// arrow buttons
+['up','down','left','right'].forEach(id=>{
+  document.getElementById(id).addEventListener('click', ()=>{
+    startMusicOnce(); // KODE BARU: Panggil fungsi untuk mulai musik saat tombol panah diklik
+    const dirMap = {up:[-1,0],down:[1,0],left:[0,-1],right:[0,1]};
+    const d = dirMap[id]; const nr=playerCell.r+d[0], nc=playerCell.c+d[1];
+    if(nr<0||nr>=ROWS||nc<0||nc>=COLS) return;
+    const n = cells[nr][nc]; if(!n.inside) return;
+    // wall check
+    const dr=nr-playerCell.r, dc=nc-playerCell.c;
+    if(dr===-1 && playerCell.walls.N) return;
+    if(dr===1 && playerCell.walls.S) return;
+    if(dc===-1 && playerCell.walls.W) return;
+    if(dc===1 && playerCell.walls.E) return;
+    movePlayerTo(n);
+  });
+});
+
+// touch drag: track pointer and when it crosses center of adjacent unlocked cell, move
+let dragging=false; let lastTouch=null;
+function pointerDown(e){ dragging=true; lastTouch=getPoint(e); e.preventDefault(); startMusicOnce(); } // KODE BARU: Mulai musik saat drag dimulai
+function pointerMove(e){ if(!dragging) return; const p=getPoint(e);
+  // find closest cell to pointer
+  const ccol = Math.floor(p.x / cellW), crow = Math.floor(p.y / cellH);
+  if(ccol<0||ccol>=COLS||crow<0||crow>=ROWS) return; const target=cells[crow][ccol]; if(!target.inside) return;
+  // if target is adjacent to playerCell and there's no wall, move
+  const dr=target.r-playerCell.r, dc=target.c-playerCell.c;
+  if(Math.abs(dr)+Math.abs(dc)!==1) return; // not adjacent
+  if(dr===-1 && playerCell.walls.N) return;
+  if(dr===1 && playerCell.walls.S) return;
+  if(dc===-1 && playerCell.walls.W) return;
+  if(dc===1 && playerCell.walls.E) return;
+  movePlayerTo(target);
+}
+function pointerUp(e){ dragging=false; lastTouch=null; }
+function getPoint(e){ const touch = e.touches? e.touches[0]: e; const rect = svg.getBoundingClientRect(); const x=(touch.clientX-rect.left)*(WIDTH/rect.width); const y=(touch.clientY-rect.top)*(HEIGHT/rect.height); return {x,y}; }
+svg.addEventListener('touchstart', pointerDown); svg.addEventListener('touchmove', pointerMove); svg.addEventListener('touchend', pointerUp);
+svg.addEventListener('mousedown', pointerDown); svg.addEventListener('mousemove', pointerMove); window.addEventListener('mouseup', pointerUp);
+
+// messages
+const msg = document.getElementById('msg');
+function showMsg(success){ document.getElementById('msgTitle').textContent = success? 'You A-MAZE Me 💕' : 'Oops!'; document.getElementById('msgSub').textContent = success? 'Kamu menyelesaikan labirin 🎉' : 'Kamu menyentuh tembok — coba lagi.'; msg.classList.add('show'); }
+function hideMsg(){ msg.classList.remove('show'); }
+document.getElementById('retry').addEventListener('click', ()=>{ movePlayerTo(startCell); hideMsg(); if(solutionSvg) solutionSvg.remove(); isSolutionVisible = false; }); // Reset isSolutionVisible
+document.getElementById('closeMsg').addEventListener('click', hideMsg);
+
+// initial
+movePlayerTo(startCell);
+
+</script>
+</body>
+</html>
