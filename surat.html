@@ -235,7 +235,7 @@
         }
 
 
-        /* === STYLING UNTUK MODAL VIDEO === */
+        /* === STYLING UNTUK MODAL VIDEO (Tidak lagi digunakan tapi perlu dipertahankan agar CSS tidak error) === */
         .video-modal {
             display: none; 
             position: fixed; 
@@ -248,59 +248,8 @@
             background-color: rgba(0,0,0,0.85);
             padding-top: 60px;
         }
+        /* ... CSS modal lainnya tidak relevan lagi, tapi tidak dihapus agar tidak merusak styling lain */
 
-        .modal-content {
-            margin: auto;
-            display: block;
-            width: 80%;
-            max-width: 800px;
-            animation-name: zoom;
-            animation-duration: 0.6s;
-            position: relative;
-        }
-
-        @keyframes zoom {
-            from {transform:scale(0)} 
-            to {transform:scale(1)}
-        }
-        
-        .video-container {
-            position: relative;
-            padding-bottom: 56.25%; /* 16:9 aspect ratio */
-            height: 0;
-            overflow: hidden;
-            background-color: black;
-        }
-        
-        /* Untuk elemen <video> agar responsif */
-        .video-container video {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-
-        /* The Close Button */
-        .close-button {
-            position: absolute;
-            top: -30px;
-            right: 0px; 
-            color: #f1f1f1;
-            font-size: 40px;
-            font-weight: bold;
-            transition: 0.3s;
-            cursor: pointer;
-        }
-
-        .close-button:hover,
-        .close-button:focus {
-            color: var(--primary-color);
-            text-decoration: none;
-            cursor: pointer;
-        }
-        
         /* Media Queries tetap */
         @media (max-width: 768px) {
             #letter-container {
@@ -403,42 +352,22 @@
     </div>
 </div>
 
-<div id="myVideoModal" class="video-modal">
-    <span class="close-button">&times;</span>
-    <div class="modal-content">
-        <div class="video-container">
-            <video id="annivVideo" controls playsinline>
-                <source src="https://drive.google.com/file/d/1a2W0SyvQEGWToFDRnGKNsg4SFZ6-iCw4/view?usp=drivesdk" type="video/mp4">
-                Maaf, browser Anda tidak mendukung pemutaran video.
-            </video>
-            </div>
-    </div>
-</div>
-
-
 <script>
     // Ambil elemen-elemen yang dibutuhkan
     const envelopeContainer = document.getElementById('envelope-container');
     const letterWrapper = document.getElementById('letter-wrapper');
     const backgroundMusic = document.getElementById('background-music');
     
-    // Elemen Video Modal
-    const modal = document.getElementById("myVideoModal");
+    // Elemen Tombol
     const btn = document.getElementById("video-button");
-    const closeBtn = document.getElementsByClassName("close-button")[0];
-    const videoFrame = document.getElementById("annivVideo"); // Sekarang ini elemen <video>
-
+    // Elemen modal/video lainnya dihapus
+    
     // Durasi Animasi
     const flapDuration = 800;  
     const slideDuration = 1500; 
     const envelopeFadeoutStart = flapDuration + slideDuration - 300; 
     const audioDelay = 2500; 
 
-    // FUNGSI PERBAIKAN: Menggunakan .pause() dan .currentTime = 0 untuk elemen <video>
-    function stopVideo() {
-        videoFrame.pause();
-        videoFrame.currentTime = 0; // Kembalikan ke detik ke-0
-    }
 
     // === Fungsi Pembuka Amplop ===
     envelopeContainer.addEventListener('click', function() {
@@ -471,37 +400,19 @@
     });
 
     
-    // === Fungsi Tombol Video Modal ===
+    // === FUNGSI PERBAIKAN: Tombol Langsung Mengarahkan ke Link Google Drive ===
     btn.onclick = function() {
         // 1. HENTIKAN MUSIK LATAR
         backgroundMusic.pause();
         backgroundMusic.currentTime = 0; // Kembalikan ke awal
 
-        // 2. Tampilkan Modal Video
-        modal.style.display = "block";
-        document.body.style.overflow = "hidden"; // Blokir scroll di body
-        
-        // FUNGSI PERBAIKAN: Memutar elemen <video> dengan .play()
-        videoFrame.play().catch(error => {
-            console.log("Video play failed due to Autoplay restriction.", error);
-        });
+        // 2. REDIREKSI KE GOOGLE DRIVE LINK DI TAB BARU
+        const driveLink = "https://drive.google.com/file/d/1a2W0SyvQEGWToFDRnGKNsg4SFZ6-iCw4/view?usp=drivesdk";
+        window.open(driveLink, '_blank'); // Membuka link di tab baru
     }
 
-    // Ketika (x) diklik, tutup modal dan hentikan video
-    closeBtn.onclick = function() {
-        modal.style.display = "none";
-        document.body.style.overflow = "auto"; 
-        stopVideo(); // Memanggil fungsi stopVideo yang sudah diperbaiki
-    }
+    // Semua fungsi untuk menutup modal telah dihapus.
 
-    // Ketika mengklik di luar modal, tutup modal dan hentikan video
-    window.onclick = function(event) {
-        if (event.target == modal) {
-            modal.style.display = "none";
-            document.body.style.overflow = "auto"; 
-            stopVideo(); // Memanggil fungsi stopVideo yang sudah diperbaiki
-        }
-    }
 </script>
 
 </body>
